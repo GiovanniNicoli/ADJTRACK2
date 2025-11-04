@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gioco degli Aggettivi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* A simple fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        .correct-answer-highlight {
+            border-width: 4px;
+            border-color: #22c55e; /* Tailwind green-500 */
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
+        }
+    </style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-gradient-to-br from-blue-100 to-indigo-200">
+    <div id="app-container" class="min-h-screen w-full flex items-center justify-center p-4">
+        <!-- The game will be rendered here by JavaScript -->
+    </div>
+    
+    <script type="module">
+    // --- START OF CONSOLIDATED SCRIPT ---
+
+    // --- CONSTANTS ---
+    const PCS_BASE_URL = 'https://giovanninicoli.github.io/AGGETTIVI/AGGETTIVI%20-%20CONTRAPPOSIZIONE/PCS/';
+    const PICTURES_BASE_URL = 'https://giovanninicoli.github.io/AGGETTIVI/AGGETTIVI%20-%20CONTRAPPOSIZIONE/ASSOCIAZIONI/';
+    const PCS_QUESTIONS = [
+        { question: 'è aperto', correct: 'aperto.png', incorrect: 'chiuso.png' },
+        { question: 'è chiuso', correct: 'chiuso.png', incorrect: 'aperto.png' },
+        { question: 'è bello', correct: 'bello.png', incorrect: 'brutto.png' },
+        { question: 'è brutto', correct: 'brutto.png', incorrect: 'bello.png' },
+        { question: 'è chiaro', correct: 'chiaro.png', incorrect: 'scuro.png' },
+        { question: 'è scuro', correct: 'scuro.png', incorrect: 'chiaro.png' },
+        { question: 'è caldo', correct: 'caldo.png', incorrect: 'freddo.png' },
+        { question: 'è freddo', correct: 'freddo.png', incorrect: 'caldo.png' },
+        { question: 'è felice', correct: 'felice.png', incorrect: 'triste.png' },
+        { question: 'è triste', correct: 'triste.png', incorrect: 'felice.png' },
+        { question: 'è piccolo', correct: 'piccolo.png', incorrect: 'grande.png' },
+        { question: 'è grande', correct: 'grande.png', incorrect: 'piccolo.png' },
+        { question: 'è pieno', correct: 'pieno.png', incorrect: 'vuoto.png' },
+        { question: 'è vuoto', correct: 'vuoto.png', incorrect: 'pieno.png' },
+        { question: 'è poco', correct: 'poco.png', incorrect: 'molto.png' },
+        { question: 'è tanto', correct: 'molto.png', incorrect: 'poco.png' },
+        { question: 'è pulito', correct: 'pulito.png', incorrect: 'sporco.png' },
+        { question: 'è sporco', correct: 'sporco.png', incorrect: 'pulito.png' },
+        { question: 'è corto', correct: 'corto.png', incorrect: 'lungo.png' },
+        { question: 'è lungo', correct: 'lungo.png', incorrect: 'corto.png' },
+        { question: 'è veloce', correct: 'veloce.png', incorrect: 'lento.png' },
+        { question: 'è lento', correct: 'lento.png', incorrect: 'veloce.png' },
+        { question: 'è giovane', correct: 'giovane.png', incorrect: 'vecchio.png' },
+        { question: 'è vecchio', correct: 'vecchio.png', incorrect: 'giovane.png' },
+        { question: 'è magro', correct: 'magro.png', incorrect: 'grosso_2.png' },
+        { question: 'è grosso', correct: 'grosso_2.png', incorrect: 'magro.png' }
+    ];
+    const PICTURES_QUESTIONS = [
+        { question: "L'ASTUCCIO APERTO", correct: 'ASTUCCIO APERTO.png', incorrect: 'ASTUCCIO CHIUSO.png' },
+        { question: "L'ASTUCCIO CHIUSO", correct: 'ASTUCCIO CHIUSO.png', incorrect: 'ASTUCCIO APERTO.png' },
+        { question: "L'ASTUCCIO PIENO", correct: 'ASTUCCIO PIENO.png', incorrect: 'ASTUCCIO VUOTO.png' },
+        { question: "L'ASTUCCIO VUOTO", correct: 'ASTUCCIO VUOTO.png', incorrect: 'ASTUCCIO PIENO.png' },
+        { question: 'IL BAMBINO MAGRO', correct: 'BAMBINO MAGRO.png', incorrect: 'BAMBINO GRASSO.png' },
+        { question: 'IL BAMBINO GRASSO', correct: 'BAMBINO GRASSO.png', incorrect: 'BAMBINO MAGRO.png' },
+        { question: 'IL BARATTOLO PIENO', correct: 'BARATTOLO PIENO.png', incorrect: 'BARATTOLO VUOTO.png' },
+        { question: 'IL BARATTOLO VUOTO', correct: 'BARATTOLO VUOTO.png', incorrect: 'BARATTOLO PIENO.png' },
+        { question: 'LA BOTTIGLIA PIENA', correct: 'BOTTIGLIA PIENA.png', incorrect: 'BOTTIGLIA VUOTA.png' },
+        { question: 'LA BOTTIGLIA VUOTA', correct: 'BOTTIGLIA VUOTA.png', incorrect: 'BOTTIGLIA PIENA.png' },
+        { question: 'LA BOTTIGLIA APERTA', correct: 'BOTTIGLIA APERTA.png', incorrect: 'BOTTIGLIA CHIUSA.png' },
+        { question: 'LA BOTTIGLIA CHIUSA', correct: 'BOTTIGLIA CHIUSA.png', incorrect: 'BOTTIGLIA APERTA.png' },
+        { question: 'IL CANCELLO APERTO', correct: 'CANCELLO APERTO.jpg', incorrect: 'CANCELLO CHIUSO.jpg' },
+        { question: 'IL CANCELLO CHIUSO', correct: 'CANCELLO CHIUSO.jpg', incorrect: 'CANCELLO APERTO.jpg' },
+        { question: 'I CAPELLI CORTI', correct: 'CAPELLI CORTI.png', incorrect: 'CAPELLI LUNGHI.png' },
+        { question: 'I CAPELLI LUNGHI', correct: 'CAPELLI LUNGHI.png', incorrect: 'CAPELLI CORTI.png' },
+        { question: 'IL COLLO CORTO', correct: 'COLLO CORTO.png', incorrect: 'COLLO LUNGO.png' },
+        { question: 'IL COLLO LUNGO', correct: 'COLLO LUNGO.png', incorrect: 'COLLO CORTO.png' },
+        { question: 'LA MATITA CORTA', correct: 'MATITA CORTA.png', incorrect: 'MATITA LUNGA.png' },
+        { question: 'LA MATITA LUNGA', correct: 'MATITA LUNGA.png', incorrect: 'MATITA CORTA.png' },
+        { question: 'IL NONNO MAGRO', correct: 'NONNO  MAGRO.png', incorrect: 'NONNO GROSSO.png' },
+        { question: 'IL NONNO GROSSO', correct: 'NONNO GROSSO.png', incorrect: 'NONNO  MAGRO.png' },
+        { question: 'IL PINGUINO GROSSO', correct: 'PINGUINO GRASSO.png', incorrect: 'PINGUINO MAGRO.png' },
+        { question: 'IL PINGUINO MAGRO', correct: 'PINGUINO MAGRO.png', incorrect: 'PINGUINO GRASSO.png' },
+        { question: 'LA BORSA APERTA', correct: 'SACCHETTO APERTO.png', incorrect: 'SACCHETTO CHIUSO.png' },
+        { question: 'LA BORSA CHIUSA', correct: 'SACCHETTO CHIUSO.png', incorrect: 'SACCHETTO APERTO.png' },
+        { question: 'LE SCARPE PULITE', correct: 'SCARPE PULITE.png', incorrect: 'SCARPE SPORCHE.png' },
+        { question: 'LE SCARPE SPORCHE', correct: 'SCARPE SPORCHE.png', incorrect: 'SCARPE PULITE.png' },
+        { question: 'IL SECCHIO PIENO', correct: 'SECCHIO PIENO.png', incorrect: 'SECCHIO VUOTO.png' },
+        { question: 'IL SECCHIO VUOTO', correct: 'SECCHIO VUOTO.png', incorrect: 'SECCHIO PIENO.png' },
+        { question: 'IL VESTITO CORTO', correct: 'VESTITO CORTO.png', incorrect: 'VESTITO LUNGO.png' },
+        { question: 'IL VESTITO LUNGO', correct: 'VESTITO LUNGO.png', incorrect: 'VESTITO CORTO.png' }
+    ];
+    const MIXED_QUESTIONS = [
+        { question: "Com'è l'astuccio?", picture: 'ASTUCCIO APERTO.png', correct_pcs: 'aperto.png', opposite_pcs: 'chiuso.png' },
+        { question: "Com'è l'astuccio?", picture: 'ASTUCCIO CHIUSO.png', correct_pcs: 'chiuso.png', opposite_pcs: 'aperto.png' },
+        { question: "Com'è l'astuccio?", picture: 'ASTUCCIO PIENO.png', correct_pcs: 'pieno.png', opposite_pcs: 'vuoto.png' },
+        { question: "Com'è l'astuccio?", picture: 'ASTUCCIO VUOTO.png', correct_pcs: 'vuoto.png', opposite_pcs: 'pieno.png' },
+        { question: "Com'è il bambino?", picture: 'BAMBINO MAGRO.png', correct_pcs: 'magro.png', opposite_pcs: 'grosso_2.png' },
+        { question: "Com'è il bambino?", picture: 'BAMBINO GRASSO.png', correct_pcs: 'grosso_2.png', opposite_pcs: 'magro.png' },
+        { question: "Com'è il barattolo?", picture: 'BARATTOLO PIENO.png', correct_pcs: 'pieno.png', opposite_pcs: 'vuoto.png' },
+        { question: "Com'è il barattolo?", picture: 'BARATTOLO VUOTO.png', correct_pcs: 'vuoto.png', opposite_pcs: 'pieno.png' },
+        { question: "Com'è la bottiglia?", picture: 'BOTTIGLIA PIENA.png', correct_pcs: 'pieno.png', opposite_pcs: 'vuoto.png' },
+        { question: "Com'è la bottiglia?", picture: 'BOTTIGLIA VUOTA.png', correct_pcs: 'vuoto.png', opposite_pcs: 'pieno.png' },
+        { question: "Com'è la bottiglia?", picture: 'BOTTIGLIA VUOTA APERTA.png', correct_pcs: 'aperto.png', opposite_pcs: 'chiuso.png' },
+        { question: "Com'è la bottiglia?", picture: 'BOTTIGLIA VUOTA CHIUSA.png', correct_pcs: 'chiuso.png', opposite_pcs: 'aperto.png' },
+        { question: "Com'è il cancello?", picture: 'CANCELLO APERTO.jpg', correct_pcs: 'aperto.png', opposite_pcs: 'chiuso.png' },
+        { question: "Com'è il cancello?", picture: 'CANCELLO CHIUSO.jpg', correct_pcs: 'chiuso.png', opposite_pcs: 'aperto.png' },
+        { question: "Come sono i capelli?", picture: 'CAPELLI CORTI.png', correct_pcs: 'corto.png', opposite_pcs: 'lungo.png' },
+        { question: "Come sono i capelli?", picture: 'CAPELLI LUNGHI.png', correct_pcs: 'lungo.png', opposite_pcs: 'corto.png' },
+        { question: "Com'è il collo?", picture: 'COLLO CORTO.png', correct_pcs: 'corto.png', opposite_pcs: 'lungo.png' },
+        { question: "Com'è il collo?", picture: 'COLLO LUNGO.png', correct_pcs: 'lungo.png', opposite_pcs: 'corto.png' },
+        { question: "Com'è la matita?", picture: 'MATITA CORTA.png', correct_pcs: 'corto.png', opposite_pcs: 'lungo.png' },
+        { question: "Com'è la matita?", picture: 'MATITA LUNGA.png', correct_pcs: 'lungo.png', opposite_pcs: 'corto.png' },
+        { question: "Com'è il nonno?", picture: 'NONNO  MAGRO.png', correct_pcs: 'magro.png', opposite_pcs: 'grosso_2.png' },
+        { question: "Com'è il nonno?", picture: 'NONNO GROSSO.png', correct_pcs: 'grosso_2.png', opposite_pcs: 'magro.png' },
+        { question: "Com'è il pinguino?", picture: 'PINGUINO GRASSO.png', correct_pcs: 'grosso_2.png', opposite_pcs: 'magro.png' },
+        { question: "Com'è il pinguino?", picture: 'PINGUINO MAGRO.png', correct_pcs: 'magro.png', opposite_pcs: 'grosso_2.png' },
+        { question: "Com'è la borsa?", picture: 'SACCHETTO APERTO.png', correct_pcs: 'aperto.png', opposite_pcs: 'chiuso.png' },
+        { question: "Com'è la borsa?", picture: 'SACCHETTO CHIUSO.png', correct_pcs: 'chiuso.png', opposite_pcs: 'aperto.png' },
+        { question: "Come sono le scarpe?", picture: 'SCARPE PULITE.png', correct_pcs: 'pulito.png', opposite_pcs: 'sporco.png' },
+        { question: "Come sono le scarpe?", picture: 'SCARPE SPORCHE.png', correct_pcs: 'sporco.png', opposite_pcs: 'pulito.png' },
+        { question: "Com'è il secchio?", picture: 'SECCHIO PIENO.png', correct_pcs: 'pieno.png', opposite_pcs: 'vuoto.png' },
+        { question: "Com'è il secchio?", picture: 'SECCHIO VUOTO.png', correct_pcs: 'vuoto.png', opposite_pcs: 'pieno.png' },
+        { question: "Com'è il vestito?", picture: 'VESTITO CORTO.png', correct_pcs: 'corto.png', opposite_pcs: 'lungo.png' },
+        { question: "Com'è il vestito?", picture: 'VESTITO LUNGO.png', correct_pcs: 'lungo.png', opposite_pcs: 'corto.png' }
+    ];
+
+    // --- ICONS ---
+    const CheckCircleIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" class="w-32 h-32"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+    const XCircleIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" class="w-32 h-32"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+
+    // --- SPEECH SERVICE ---
+    let bestItalianVoice = null;
+    const loadAndSelectVoice = () => {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (voices.length === 0) return;
+
+        const italianVoices = voices.filter(voice => voice.lang === 'it-IT');
+        if (italianVoices.length > 0) {
+            bestItalianVoice =
+                italianVoices.find(v => /google/i.test(v.name)) ||
+                italianVoices.find(v => !v.localService) ||
+                italianVoices.find(v => v.default) ||
+                italianVoices[0];
+        }
+    };
+    const initializeSpeechService = () => {
+        if ('speechSynthesis' in window) {
+            loadAndSelectVoice();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = loadAndSelectVoice;
+            }
+        }
+    }
+    const speak = (text) => {
+        if (!('speechSynthesis' in window)) {
+            console.error('Text-to-speech not supported.');
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'it-IT';
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        if (bestItalianVoice) {
+            utterance.voice = bestItalianVoice;
+        }
+        window.speechSynthesis.speak(utterance);
+    };
+
+    // --- HTML TEMPLATE FUNCTIONS (COMPONENTS) ---
+    function getHomePageHtml(gameSettings) {
+        return `
+            <div class="container mx-auto max-w-4xl">
+                <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-8 md:p-12 text-center text-gray-800 animate-fade-in">
+                    <h1 class="text-4xl md:text-6xl font-bold text-indigo-600 mb-4">Gioco degli Aggettivi</h1>
+                    <p class="text-lg md:text-xl text-gray-600 mb-8">Un gioco per imparare il significato degli aggettivi.</p>
+                    <div class="space-y-8">
+                        <div>
+                            <h2 class="text-2xl font-semibold mb-4 text-indigo-500">1. Scegli la modalità di gioco</h2>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                                <button id="pcs-btn" class="p-6 rounded-2xl text-xl font-bold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-sky-400 ${gameSettings.imageType === 'pcs' ? 'bg-sky-500 text-white shadow-lg' : 'bg-gray-200 hover:bg-sky-100'}">
+                                    Usa le PCS
+                                </button>
+                                <button id="pictures-btn" class="p-6 rounded-2xl text-xl font-bold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-teal-400 ${gameSettings.imageType === 'pictures' ? 'bg-teal-500 text-white shadow-lg' : 'bg-gray-200 hover:bg-teal-100'}">
+                                    Usa le Figure
+                                </button>
+                            </div>
+                            <div class="w-full">
+                                <button id="mixed-btn" class="w-full p-6 rounded-2xl text-xl font-bold transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-purple-400 ${gameSettings.imageType === 'mixed' ? 'bg-purple-500 text-white shadow-lg' : 'bg-gray-200 hover:bg-purple-100'}">
+                                    Associa Figura a PCS
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div>
+                                <h2 class="text-2xl font-semibold mb-4 text-indigo-500">2. Velocità</h2>
+                                <div class="flex flex-col items-center">
+                                    <input id="duration-slider" type="range" min="1" max="5" value="${gameSettings.feedbackDuration}" class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"/>
+                                    <span id="duration-label" class="mt-2 text-lg font-medium">${gameSettings.feedbackDuration}s di pausa</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-semibold mb-4 text-indigo-500">3. Punteggio</h2>
+                                <div class="flex flex-col items-center">
+                                    <input id="score-slider" type="range" min="5" max="25" step="5" value="${gameSettings.targetScore}" class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"/>
+                                    <span id="score-label" class="mt-2 text-lg font-medium">Vinci a ${gameSettings.targetScore}</span>
+                                </div>
+                            </div>
+                             <div id="mixed-options-container" class="${gameSettings.imageType === 'mixed' ? '' : 'hidden'}">
+                                <h2 class="text-2xl font-semibold mb-4 text-indigo-500">N. di Opzioni</h2>
+                                <div class="flex justify-center space-x-2">
+                                    ${[2, 4, 6, 8].map(num => `
+                                        <button data-options="${num}" class="num-option-btn w-12 h-12 rounded-full text-lg font-bold transition-colors duration-200 ${gameSettings.numOptions === num ? 'bg-indigo-500 text-white' : 'bg-gray-200 hover:bg-indigo-100'}">
+                                            ${num}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-4">
+                            <button id="start-btn" class="w-full md:w-auto px-12 py-4 bg-green-500 text-white text-2xl font-bold rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:scale-100" ${!gameSettings.imageType ? 'disabled' : ''}>
+                                INIZIA!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+    }
+    function getImageUrl(filename, imageType) {
+        const baseUrl = imageType === 'pcs' ? PCS_BASE_URL : PICTURES_BASE_URL;
+        return `${baseUrl}${filename.replace(/ /g, '%20')}`;
+    };
+    function getGamePageHtml(currentQuestion, score, gameSettings) {
+        if (!currentQuestion) {
+            return `<div class="text-center text-2xl font-bold">Caricamento...</div>`;
+        }
+
+        if (gameSettings.imageType === 'mixed') {
+            const mixedQ = currentQuestion;
+            const allPcs = [...new Set(PCS_QUESTIONS.flatMap(q => [q.correct, q.incorrect]))];
+            const correctOption = mixedQ.correct_pcs;
+            const oppositeOption = mixedQ.opposite_pcs;
+            const numDistractors = gameSettings.numOptions - 2;
+            let distractors = allPcs.filter(p => p !== correctOption && p !== oppositeOption);
+            distractors = shuffleArray(distractors).slice(0, numDistractors);
+            const options = shuffleArray([correctOption, oppositeOption, ...distractors]);
+
+            return `
+            <div class="container mx-auto max-w-5xl">
+                <div id="game-page" class="relative w-full bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-6 md:p-10 flex flex-col items-center animate-fade-in">
+                    <div class="w-full flex justify-between items-center mb-6">
+                        <div class="text-2xl font-bold text-indigo-600">Punteggio: ${score}</div>
+                        <div class="text-2xl font-bold text-green-600">Obiettivo: ${gameSettings.targetScore}</div>
+                    </div>
+                    <div class="w-full bg-indigo-500 text-white rounded-2xl p-4 mb-8 shadow-lg">
+                        <h2 class="text-3xl md:text-4xl font-bold text-center">${currentQuestion.question}</h2>
+                    </div>
+                    <div class="w-full flex justify-center mb-8">
+                        <div class="aspect-square w-full max-w-[250px] bg-white rounded-3xl shadow-lg border-4 border-gray-200 flex items-center justify-center p-2">
+                            <img 
+                                src="${PICTURES_BASE_URL}${mixedQ.picture.replace(/ /g, '%20')}" 
+                                alt="Immagine della domanda" 
+                                class="max-w-full max-h-full object-contain"
+                                onerror="this.onerror=null;this.src='https://via.placeholder.com/600x400?text=Image+not+found';"
+                            />
+                        </div>
+                    </div>
+                    <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-6">
+                        ${options.map(option => `
+                            <div data-option="${option}" class="option-card aspect-square bg-gray-100 rounded-2xl cursor-pointer transition-all duration-300 transform hover:scale-105 hover:shadow-2xl border-4 border-transparent hover:border-indigo-400 flex flex-col p-1 md:p-2 justify-between">
+                                <div class="w-full h-full flex-grow">
+                                    <img 
+                                        src="${PCS_BASE_URL}${option.replace(/ /g, '%20')}" 
+                                        alt="${option}" 
+                                        class="w-full h-full object-contain" 
+                                        onerror="this.onerror=null;this.src='https://via.placeholder.com/200?text=Image+not+found';"
+                                    />
+                                </div>
+                                <p class="text-center font-semibold text-gray-700 text-xs sm:text-sm capitalize flex-shrink-0">
+                                    ${option.replace('.png', '')}
+                                </p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>`;
+        } else {
+            const shuffledOptions = shuffleArray([currentQuestion.correct, currentQuestion.incorrect]);
+            return `
+                <div class="container mx-auto max-w-4xl">
+                    <div id="game-page" class="relative w-full bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-6 md:p-10 flex flex-col items-center animate-fade-in">
+                        <div class="w-full flex justify-between items-center mb-6">
+                            <div class="text-2xl font-bold text-indigo-600">Punteggio: ${score}</div>
+                            <div class="text-2xl font-bold text-green-600">Obiettivo: ${gameSettings.targetScore}</div>
+                        </div>
+                        <div class="w-full bg-indigo-500 text-white rounded-2xl p-4 mb-8 shadow-lg">
+                            <h2 class="text-3xl md:text-4xl font-bold text-center">${currentQuestion.question}</h2>
+                        </div>
+                        <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${shuffledOptions.map(option => `
+                                <div data-option="${option}" class="option-card aspect-square bg-gray-100 rounded-3xl overflow-hidden cursor-pointer transition-transform duration-300 transform hover:scale-105 hover:shadow-2xl border-4 border-transparent hover:border-indigo-400">
+                                    <img 
+                                        src="${getImageUrl(option, gameSettings.imageType)}" 
+                                        alt="${option}" 
+                                        class="w-full h-full object-contain p-4" 
+                                        onerror="this.onerror=null;this.src='https://via.placeholder.com/400?text=Image+not+found';"
+                                    />
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>`;
+        }
+    }
+    function showFeedback(type) {
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'absolute inset-0 bg-black/50 flex items-center justify-center rounded-3xl animate-fade-in z-10';
+        
+        if (type === 'correct') {
+            feedbackDiv.innerHTML = `<div class="text-green-400">${CheckCircleIcon}</div>`;
+        } else {
+            feedbackDiv.innerHTML = `<div class="text-red-400">${XCircleIcon}</div>`;
+        }
+        
+        const gamePage = document.getElementById('game-page');
+        if (gamePage) {
+           gamePage.appendChild(feedbackDiv);
+        }
+    }
+    function getEndPageHtml() {
+        return `
+            <div class="container mx-auto max-w-4xl">
+                <div class="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-8 md:p-12 text-center text-gray-800 animate-fade-in">
+                    <h1 class="text-5xl md:text-7xl font-bold text-green-500 mb-4">Congratulazioni!</h1>
+                    <p class="text-2xl md:text-3xl text-gray-600 mb-8">Hai raggiunto l'obiettivo!</p>
+                    <div class="text-9xl mb-10">🎉</div>
+                    <button id="play-again-btn" class="px-12 py-4 bg-indigo-500 text-white text-2xl font-bold rounded-full shadow-lg transition-all duration-300 transform hover:scale-105 hover:bg-indigo-600">
+                        Gioca Ancora
+                    </button>
+                </div>
+            </div>`;
+    }
+
+    // --- HELPER FUNCTIONS ---
+    const shuffleArray = (array) => {
+        const newArray = [...array];
+        for (let i = newArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+        }
+        return newArray;
+    };
+
+    // --- MAIN APP CLASS ---
+    class App {
+        constructor(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) {
+                throw new Error(`Container with id #${containerId} not found.`);
+            }
+            this.appContainer = container;
+            this.gameState = 'HOME';
+            this.gameSettings = {
+                imageType: null,
+                feedbackDuration: 2,
+                targetScore: 10,
+                numOptions: 8,
+            };
+            this.score = 0;
+            this.questions = [];
+            this.currentQuestionIndex = 0;
+            this.isAnswering = false;
+
+            initializeSpeechService();
+        }
+
+        run() {
+            this.render();
+        }
+
+        handleStartGame = () => {
+            if (this.gameSettings.imageType) {
+                this.gameState = 'GAME';
+                this.score = 0;
+                this.isAnswering = false;
+                if (this.gameSettings.imageType === 'pcs') {
+                    this.questions = shuffleArray(PCS_QUESTIONS);
+                } else if (this.gameSettings.imageType === 'pictures') {
+                    this.questions = shuffleArray(PICTURES_QUESTIONS);
+                } else { // mixed
+                    this.questions = shuffleArray(MIXED_QUESTIONS);
+                }
+                this.currentQuestionIndex = 0;
+                this.render();
+            }
+        }
+
+        handleAnswer = (selectedImage) => {
+            if (this.isAnswering) return;
+            this.isAnswering = true;
+            
+            const currentQuestion = this.questions[this.currentQuestionIndex];
+            const correctAnswer = this.gameSettings.imageType === 'mixed' 
+                ? currentQuestion.correct_pcs 
+                : currentQuestion.correct;
+                
+            const isCorrect = selectedImage === correctAnswer;
+            
+            if(isCorrect) {
+                this.score++;
+                showFeedback('correct');
+            } else {
+                this.score = Math.max(0, this.score - 1);
+                showFeedback('incorrect');
+                const correctCard = document.querySelector(`[data-option="${correctAnswer}"]`);
+                if (correctCard) {
+                    correctCard.classList.add('correct-answer-highlight');
+                }
+            }
+
+            if (this.score >= this.gameSettings.targetScore) {
+                 setTimeout(() => {
+                    this.gameState = 'END';
+                    this.render();
+                }, this.gameSettings.feedbackDuration * 1000);
+            } else {
+                setTimeout(() => {
+                    this.currentQuestionIndex = (this.currentQuestionIndex + 1) % this.questions.length;
+                    this.isAnswering = false;
+                    this.render();
+                }, this.gameSettings.feedbackDuration * 1000);
+            }
+        }
+
+        handlePlayAgain = () => {
+            this.gameState = 'HOME';
+            this.gameSettings.imageType = null;
+            this.render();
+        }
+
+        attachHomePageListeners() {
+            const pcsBtn = document.getElementById('pcs-btn');
+            const picturesBtn = document.getElementById('pictures-btn');
+            const mixedBtn = document.getElementById('mixed-btn');
+            const startBtn = document.getElementById('start-btn');
+            const durationSlider = document.getElementById('duration-slider');
+            const durationLabel = document.getElementById('duration-label');
+            const scoreSlider = document.getElementById('score-slider');
+            const scoreLabel = document.getElementById('score-label');
+            const numOptionBtns = document.querySelectorAll('.num-option-btn');
+
+            const updateModeSelection = (selected) => {
+                this.gameSettings.imageType = selected;
+                this.render();
+            };
+
+            pcsBtn.addEventListener('click', () => updateModeSelection('pcs'));
+            picturesBtn.addEventListener('click', () => updateModeSelection('pictures'));
+            mixedBtn.addEventListener('click', () => updateModeSelection('mixed'));
+            
+            durationSlider.addEventListener('input', (e) => {
+                const target = e.target;
+                this.gameSettings.feedbackDuration = Number(target.value);
+                durationLabel.textContent = `${this.gameSettings.feedbackDuration}s di pausa`;
+            });
+            
+            scoreSlider.addEventListener('input', (e) => {
+                const target = e.target;
+                this.gameSettings.targetScore = Number(target.value);
+                scoreLabel.textContent = `Vinci a ${this.gameSettings.targetScore}`;
+            });
+
+            numOptionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const options = Number(btn.dataset.options);
+                    this.gameSettings.numOptions = options;
+                    this.render(); 
+                });
+            });
+
+            startBtn.addEventListener('click', this.handleStartGame);
+        }
+
+        attachGamePageListeners() {
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    if (this.isAnswering) return;
+                    const option = card.dataset.option;
+                    const optionName = option.replace(/\.(png|jpg)/i, '').replace(/_/g, ' ');
+                    speak(optionName);
+                    this.handleAnswer(option);
+                });
+            });
+        }
+
+        attachEndPageListeners() {
+            document.getElementById('play-again-btn').addEventListener('click', this.handlePlayAgain);
+        }
+
+        render() {
+            switch (this.gameState) {
+                case 'GAME':
+                    const currentQuestion = this.questions[this.currentQuestionIndex];
+                    this.appContainer.innerHTML = getGamePageHtml(currentQuestion, this.score, this.gameSettings);
+                    speak(currentQuestion.question);
+                    this.attachGamePageListeners();
+                    break;
+                case 'END':
+                    this.appContainer.innerHTML = getEndPageHtml();
+                    this.attachEndPageListeners();
+                    break;
+                case 'HOME':
+                default:
+                    this.appContainer.innerHTML = getHomePageHtml(this.gameSettings);
+                    this.attachHomePageListeners();
+                    break;
+            }
+        }
+    }
+    
+    // --- APP INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const app = new App('app-container');
+            app.run();
+        } catch (error) {
+            console.error("Failed to initialize the game:", error);
+            const container = document.getElementById('app-container');
+            if (container) {
+                container.innerHTML = `<div class="text-center text-red-500">Error: Could not start the application.</div>`;
+            }
+        }
+    });
+
+    // --- END OF CONSOLIDATED SCRIPT ---
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
